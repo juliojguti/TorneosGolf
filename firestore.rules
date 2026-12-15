@@ -1,9 +1,40 @@
 rules_version = '2';
-service cloud.firestore { match /databases/{database}/documents {
-function member(){return request.auth != null && exists(/databases/$(database)/documents/roles/$(request.auth.uid));}
-function admin(){return member() && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin';}
-match /roles/{uid} {allow read: if request.auth != null && request.auth.uid == uid;}
-match /tournaments/{tid} {allow read: if member(); allow write: if admin();
-match /players/{pid} {allow read: if member(); allow write: if admin();
-match /scores/{hole} {allow read: if member(); allow create,update: if member() && !get(/databases/$(database)/documents/tournaments/$(tid)).data.closed && request.resource.data.keys().hasOnly(['value']) && request.resource.data.value is int && request.resource.data.value >= 1; allow delete: if member() && !get(/databases/$(database)/documents/tournaments/$(tid)).data.closed;}
-}}}}
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member() {
+      return request.auth != null && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role in ['admin','scorer'];
+    }
+    function admin() { return member() && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin'; }
+    function tournament(tid) { return get(/databases/$(database)/documents/tournaments/$(tid)).data; }
+    function visible(tid) { return get(/databases/$(database)/documents/publicTournaments/$(tid)).data.visible == true; }
+    function enabled(tid) { return tournament(tid).get('publicEnabled', false) == true; }
+    function validScore() { return request.resource.data.keys().hasOnly(['value']) && request.resource.data.value is int && request.resource.data.value >= 1; }
+    match /roles/{uid} { allow read: if request.auth != null && request.auth.uid == uid; }
+    match /tournaments/{tid} {
+      allow read: if member();
+      allow write: if admin();
+      match /players/{pid} {
+        allow read: if member();
+        allow write: if admin();
+        match /scores/{hole} {
+          allow read: if member();
+          allow create, update: if member() && !tournament(tid).closed && validScore() && (!enabled(tid) || getAfter(/databases/$(database)/documents/publicTournaments/$(tid)/players/$(pid)/scores/$(hole)).data.value == request.resource.data.value);
+          allow delete: if member() && !tournament(tid).closed && (!enabled(tid) || !existsAfter(/databases/$(database)/documents/publicTournaments/$(tid)/players/$(pid)/scores/$(hole)));
+        }
+      }
+    }
+    match /publicTournaments/{tid} {
+      allow read: if admin() || resource.data.visible == true;
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['visible','holes','par','closed','date']) && request.resource.data.visible is bool && request.resource.data.closed is bool && request.resource.data.holes is int && request.resource.data.holes >= 1 && request.resource.data.holes <= 100 && request.resource.data.par is int && request.resource.data.par >= 1 && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+      match /players/{pid} {
+        allow read: if admin() || visible(tid);
+        allow create, update: if admin() && request.resource.data.keys().hasOnly(['category']) && request.resource.data.category in ['1º ESO','2º ESO','3º ESO','4º ESO','General'];
+        match /scores/{hole} {
+          allow read: if admin() || visible(tid);
+          allow create, update: if validScore() && (admin() || (member() && enabled(tid) && visible(tid) && !tournament(tid).closed)) && getAfter(/databases/$(database)/documents/tournaments/$(tid)/players/$(pid)/scores/$(hole)).data.value == request.resource.data.value;
+          allow delete: if admin() || (member() && enabled(tid) && visible(tid) && !tournament(tid).closed && !existsAfter(/databases/$(database)/documents/tournaments/$(tid)/players/$(pid)/scores/$(hole)));
+        }
+      }
+    }
+  }
+}
