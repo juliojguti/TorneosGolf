@@ -1,4 +1,6 @@
-TORNEO GOLF IES 1.6
+TORNEO GOLF IES 1.6.1
 Subir todos los archivos y carpeta api a GitHub. En Vercel usar proyecto Other, sin directorio de salida personalizado.
 Firebase > Configuración del proyecto > Cuentas de servicio > Generar nueva clave privada. Copiar el JSON completo en variable secreta FIREBASE_SERVICE_ACCOUNT de Vercel (Production). Nunca subir el JSON a GitHub. Crear SCORER_KEY con la clave elegida. Volver a desplegar. Publicar firestore.rules en Firebase. No activar acceso anónimo: se usa token personalizado emitido por el servidor, sin cuentas individuales. Firebase crea una identidad técnica compartida automáticamente.
 Probar administrador, anotador y espectador. La clave compartida es débil; usar una más larga y configurar limitación de solicitudes en Vercel si está disponible. Cambiar clave no revoca sesiones existentes; para revocarlas usar Firebase Admin revokeRefreshTokens para golf-scorer-shared-v16. No hay auditoría individual.
+
+1.6.1: botones Mostrar/Ocultar clave en ambos accesos. No cambia la API ni las reglas.
