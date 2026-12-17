@@ -1,3 +1,6 @@
+VERSIÓN 1.4
+Crear en Firebase Authentication un usuario marcadores@torneosgolf.example con la contraseña marcadores (o una más segura). Copiar su UID y crear roles/{UID} con role de tipo string y valor scorer. No asignar admin a esta cuenta. La contraseña no está incluida en el HTML. Todos los anotadores comparten identidad y permisos. Las reglas no cambian. Subir los cinco archivos web a GitHub/Vercel.
+
 TORNEO DE GOLF IES FUENTE NUEVA 1.3
 1. Exporta una copia JSON desde Configuración de la versión anterior y guarda una copia de las reglas vigentes de Firestore.
 2. En Firebase > Firestore Database > Reglas, sustituye las reglas por firestore.rules y pulsa Publicar. No cambies usuarios ni proyecto.
