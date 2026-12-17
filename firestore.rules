@@ -2,9 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function member() {
-      return request.auth != null && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role in ['admin','scorer'];
+      return request.auth != null && (request.auth.token.get('golfScorer', false) == true || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role in ['admin','scorer']));
     }
-    function admin() { return member() && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin'; }
+    function admin() { return request.auth != null && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin'; }
     function tournament(tid) { return get(/databases/$(database)/documents/tournaments/$(tid)).data; }
     function visible(tid) { return get(/databases/$(database)/documents/publicTournaments/$(tid)).data.visible == true; }
     function enabled(tid) { return tournament(tid).get('publicEnabled', false) == true; }
