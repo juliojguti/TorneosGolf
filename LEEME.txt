@@ -1,3 +1,5 @@
+Versión 1.5: nuevo apartado Código QR de acceso general, disponible también sin sesión y en modo espectador. Actualizar index.html y sw.js. Reglas Firebase sin cambios.
+
 VERSIÓN 1.4
 Crear en Firebase Authentication un usuario marcadores@torneosgolf.example con la contraseña marcadores (o una más segura). Copiar su UID y crear roles/{UID} con role de tipo string y valor scorer. No asignar admin a esta cuenta. La contraseña no está incluida en el HTML. Todos los anotadores comparten identidad y permisos. Las reglas no cambian. Subir los cinco archivos web a GitHub/Vercel.
 
